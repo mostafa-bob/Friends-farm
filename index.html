@@ -1320,6 +1320,8 @@
     .toast.warn {
       border-right-color: var(--warn);
     }
+  #view-merchant,#drawerMerchantBtn,#merchantAuthModal,#changeMerchantPassModal,#cloudSyncModal{display:none !important}
+  #langToggleBtn,.nav-item-btn[onclick*="toggleLanguage"]{display:none !important}
   </style>
 </head>
 <body>
@@ -1894,7 +1896,7 @@
       <div class="form-group">
         <label class="form-label" for="peImage">رابط صورة الصنف أو رفع من الجهاز</label>
         <div class="flex-center">
-          <input id="peImage" type="url" class="form-control" style="flex:1;" dir="ltr" placeholder="https://..." />
+          <input id="peImage" type="text" class="form-control" style="flex:1;" dir="ltr" placeholder="https://..." />
           <label class="btn btn-soft btn-sm" style="margin:0;">
             <span>رفع ملف</span>
             <input type="file" accept="image/*" style="display:none;" onchange="handleMerchantImageUpload(event)" />
@@ -2061,7 +2063,14 @@
       messagingSenderId: "450572762081",
       appId: "1:450572762081:web:3f13551ae46e29e040f0a0"
     };
-    const FB_MERCHANT_EMAIL = 'mostafaibrahim151715@gmail.com'; // اكتب إيميل التاجر هنا (نفس الإيميل في قواعد الأمان)
+    const FB_MERCHANT_EMAIL = '';
+    const APP_MODE = 'customer';
+    const IMG_FALLBACK = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><rect width='100%' height='100%' fill='#ECFDF5'/><text x='50%' y='50%' fill='#047857' font-size='24' font-family='sans-serif' text-anchor='middle'>Friends Farm</text></svg>").replace(/'/g, '%27');
+    // الصور تُقرأ من مجلد images داخل المستودع (images/ff-101.jpg ...)
+    function imgOf(p) {
+      const u = (p && p.image_url) || '';
+      return (!u || /images\.unsplash\.com|placehold\.co/.test(u)) ? 'images/' + (p ? p.id : '') + '.jpg' : u;
+    }
     // املأ رقم واتساب التاجر (بكود الدولة) هنا ليصل كل طلب من أي عميل: مثال '201012345678'
     const DEFAULT_CLOUD = { whatsapp_phone: '', bin_id: '' };
     const STANDARD_DELIVERY_FEE = 25;
@@ -2079,32 +2088,32 @@
       {
         key: 'جميع الأصناف',
         label: 'جميع الأصناف',
-        thumb: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=100&q=70'
+        thumb: 'images/ff-101.jpg'
       },
       {
         key: 'عروض التوفير',
         label: 'عروض التوفير',
-        thumb: 'https://images.unsplash.com/photo-1587593810167-a84920ea0781?auto=format&fit=crop&w=100&q=70'
+        thumb: 'images/ff-102.jpg'
       },
       {
         key: 'دواجن طازجة',
         label: 'دواجن طازجة',
-        thumb: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=100&q=70'
+        thumb: 'images/ff-103.jpg'
       },
       {
         key: 'مصنعات ومشويات',
         label: 'مصنعات ومشويات',
-        thumb: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=100&q=70'
+        thumb: 'images/ff-104.jpg'
       },
       {
         key: 'لحوم بلدي',
         label: 'لحوم بلدي',
-        thumb: 'https://images.unsplash.com/photo-1603048297172-c92544798d5a?auto=format&fit=crop&w=100&q=70'
+        thumb: 'images/ff-107.jpg'
       },
       {
         key: 'المفضلة',
         label: 'المفضلة',
-        thumb: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=100&q=70'
+        thumb: 'images/ff-108.jpg'
       }
     ];
 
@@ -2123,7 +2132,7 @@
             old_price: 225,
             cost: 158,
             stock_kg: 38,
-            image_url: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=500&q=80'
+            image_url: 'images/ff-101.jpg'
           },
           {
             id: 'ff-102',
@@ -2133,7 +2142,7 @@
             old_price: 145,
             cost: 102,
             stock_kg: 52,
-            image_url: 'https://images.unsplash.com/photo-1587593810167-a84920ea0781?auto=format&fit=crop&w=500&q=80'
+            image_url: 'images/ff-102.jpg'
           },
           {
             id: 'ff-103',
@@ -2143,7 +2152,7 @@
             old_price: 0,
             cost: 112,
             stock_kg: 29,
-            image_url: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=500&q=80'
+            image_url: 'images/ff-103.jpg'
           },
           {
             id: 'ff-104',
@@ -2153,7 +2162,7 @@
             old_price: 185,
             cost: 128,
             stock_kg: 24,
-            image_url: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=500&q=80'
+            image_url: 'images/ff-104.jpg'
           },
           {
             id: 'ff-105',
@@ -2183,7 +2192,7 @@
             old_price: 375,
             cost: 285,
             stock_kg: 22,
-            image_url: 'https://images.unsplash.com/photo-1603048297172-c92544798d5a?auto=format&fit=crop&w=500&q=80'
+            image_url: 'images/ff-107.jpg'
           },
           {
             id: 'ff-108',
@@ -2193,7 +2202,7 @@
             old_price: 0,
             cost: 325,
             stock_kg: 18,
-            image_url: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80'
+            image_url: 'images/ff-108.jpg'
           },
           {
             id: 'ff-109',
@@ -2214,7 +2223,7 @@
             desc: 'تجهيز طازج بالوزن الدقيق وتوصيل مبرد خلال 60 دقيقة.',
             category: 'عروض التوفير',
             theme: 'emerald',
-            image_url: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=900&q=75'
+            image_url: 'images/ff-101.jpg'
           },
           {
             id: 'ad-2',
@@ -2223,7 +2232,7 @@
             desc: 'خلطات طبيعية 100% بدون مواد حافظة.',
             category: 'مصنعات ومشويات',
             theme: 'amber',
-            image_url: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=75'
+            image_url: 'images/ff-104.jpg'
           },
           {
             id: 'ad-3',
@@ -2289,7 +2298,7 @@
     /* =========================================================
        3. الترجمة وتعدد اللغات (العربية / English)
        ========================================================= */
-    let currentLang = safeStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar';
+    let currentLang = 'ar';
 
     const I18N = {
       ar: {
@@ -2627,6 +2636,8 @@
     let brandTapCount = 0;
     let brandTapTimer = null;
     function handleBrandLogoTap() {
+      if (APP_MODE === 'customer') { switchView('store'); return; }
+      if (APP_MODE === 'merchant') return;
       brandTapCount++;
       clearTimeout(brandTapTimer);
       brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 1200);
@@ -2674,6 +2685,7 @@
     }
 
     function openMerchantSection() {
+      if (APP_MODE !== 'merchant') return;
       closeAllDrawers();
       if (isMerchantUnlocked) {
         switchView('merchant');
@@ -2727,6 +2739,8 @@
     }
 
     function switchView(viewName) {
+      if (viewName === 'merchant' && APP_MODE !== 'merchant') return;
+      if (viewName !== 'merchant' && APP_MODE === 'merchant') return;
       if (viewName === 'merchant' && !isMerchantUnlocked) {
         openMerchantSection();
         return;
@@ -2990,7 +3004,7 @@
         const pct = hasDiscount ? Math.round(((p.old_price - p.price) / p.old_price) * 100) : 0;
         const isFav = Boolean(appState.favorites && appState.favorites[p.id]);
         const inCart = getCartItem(p.id);
-        const fallbackImg = 'https://placehold.co/300x300/ECFDF5/047857?text=Friends+Farm';
+        const fallbackImg = IMG_FALLBACK;
         const displayName = prodDisplayName(p);
 
         return `
@@ -3011,15 +3025,15 @@
 
               <div class="prod-img-wrap">
                 <div class="prod-img-clip">
-                  <img class="prod-img" src="${esc(p.image_url || fallbackImg)}" alt="${esc(displayName)}"
-                       onerror="this.onerror=null; this.src='${fallbackImg}';" />
+                  <img class="prod-img" src="${esc(imgOf(p))}" alt=""
+                       onerror="this.onerror=null; this.src=IMG_FALLBACK;" />
                 </div>
 
                 ${inCart ? `
                   <div class="fab-stepper-pill" onclick="event.stopPropagation()">
-                    <button type="button" onclick="quickAdjustCart(event, '${esc(p.id)}', -0.25)">−</button>
+                    <button type="button" onclick="quickAdjustCart(event, '${esc(p.id)}', -1)">−</button>
                     <span>${fmtKg(inCart.weight_kg)}</span>
-                    <button type="button" onclick="quickAdjustCart(event, '${esc(p.id)}', 0.25)">+</button>
+                    <button type="button" onclick="quickAdjustCart(event, '${esc(p.id)}', 1)">+</button>
                   </div>
                 ` : `
                   <button type="button" class="fab-plus-btn" ${outOfStock ? 'disabled' : ''}
@@ -3158,9 +3172,9 @@
           <div class="flex-between" style="margin-top:6px;">
             <span class="text-muted">${fmtMoney(line.prod.price)} / كجم</span>
             <div class="flex-center" style="gap:6px;">
-              <button type="button" class="btn btn-outline btn-xs" onclick="quickAdjustCart(null, '${esc(line.prod.id)}', -0.25)">−</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="quickAdjustCart(null, '${esc(line.prod.id)}', -1)">−</button>
               <strong style="font-size:0.8rem; min-width:52px; text-align:center;">${fmtKg(line.weight_kg)}</strong>
-              <button type="button" class="btn btn-outline btn-xs" onclick="quickAdjustCart(null, '${esc(line.prod.id)}', 0.25)">+</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="quickAdjustCart(null, '${esc(line.prod.id)}', 1)">+</button>
             </div>
           </div>
         </div>
@@ -3425,7 +3439,9 @@
       if (!order || !order.id || !fbDb) return;
       order.updated_at = new Date().toISOString();
       try {
-        await fbDb.ref('orders/' + order.id).set(JSON.parse(JSON.stringify(order)));
+        const clean = JSON.parse(JSON.stringify(order));
+        (clean.items || []).forEach((it) => { delete it.cost; });
+        await fbDb.ref('orders/' + order.id).set(clean);
         if (!isMerchantUnlocked) fbWatchOwn('orders');
       } catch (e) {
         console.error(e);
@@ -3529,8 +3545,42 @@
       setMerchantOrderItemWeight(orderId, itemIndex, next);
     }
 
+    function toggleArchivedOrderEdit(orderId) {
+      const order = appState.orders.find((o) => o.id === orderId);
+      if (!order || order.status !== 'delivered') return;
+      order.reopened_for_edit = !order.reopened_for_edit;
+      order.updated_at = new Date().toISOString();
+      saveState(); syncOrderToCloud(order); renderMerchantDashboard();
+      showToast(order.reopened_for_edit ? 'تم فتح تعديل الأوزان لهذا الطلب' : 'تم قفل التعديل');
+    }
+
+    function reopenArchivedOrder(orderId) {
+      const order = appState.orders.find((o) => o.id === orderId);
+      if (!order || (order.status !== 'delivered' && order.status !== 'cancelled')) return;
+      if (!confirm('إعادة فتح الطلب #' + order.id + ' ونقله للطلبات الجارية؟')) return;
+      if (order.status === 'cancelled') {
+        for (const it of order.items || []) {
+          const prod = appState.products.find((x) => x.id === it.product_id);
+          if (!prod) continue;
+          prod.stock_kg = Math.max(0, Number((Number(prod.stock_kg || 0) - Number(it.weight_kg || 0)).toFixed(3)));
+          appState.movements.unshift({ id: 'MOV-' + Date.now() + '-' + Math.floor(Math.random() * 99), product_id: prod.id, product_name: prod.name,
+            type: 'إعادة فتح طلب ملغي', delta_kg: -Number(it.weight_kg || 0), balance_after: prod.stock_kg, note: 'إعادة فتح #' + order.id, created_at: new Date().toISOString() });
+        }
+        order.stock_deducted = true; order.stock_applied = true;
+      }
+      order.status = STAGES[1].key;
+      order.finished_at = null;
+      order.reopened_for_edit = false;
+      order.reopened_at = new Date().toISOString();
+      order.updated_at = order.reopened_at;
+      order.merchant_note = 'تمت إعادة فتح طلبك للمراجعة والتحديث، وهنبلغك بأي تعديل.';
+      saveState(); syncOrderToCloud(order);
+      updateBadgesAndBottomStrip(); renderMerchantDashboard(); renderStorefront();
+      showToast('تمت إعادة فتح الطلب #' + order.id);
+    }
+
     function getOrderTimerInfo(order) {
-      const createdMs = new Date(order.created_at).getTime() || Date.now();
+      const createdMs = new Date(order.reopened_at || order.created_at).getTime() || Date.now();
       const isFinished = order.status === 'delivered' || order.status === 'cancelled';
       const endMs = isFinished && order.finished_at ? new Date(order.finished_at).getTime() : Date.now();
       const elapsed = Math.max(0, endMs - createdMs);
@@ -3563,7 +3613,7 @@
       const isCancelled = order.status === 'cancelled';
       const isDelivered = order.status === 'delivered';
       const timer = getOrderTimerInfo(order);
-      const canEditItems = isMerchant && !isCancelled && !isDelivered;
+      const canEditItems = isMerchant && ((!isCancelled && !isDelivered) || (isDelivered && Boolean(order.reopened_for_edit)));
 
       const itemsHtml = (order.items || []).map((it, idx) => {
         const lineSum = Number(it.price || 0) * Number(it.weight_kg || 0);
@@ -3613,17 +3663,21 @@
             }).join('')}
           </div>`;
 
-      const merchantActionsHtml = isMerchant && !isCancelled ? `
+      const merchantActionsHtml = isMerchant ? `
         <div class="flex-between" style="margin-top:10px; gap:6px;">
-          ${!isDelivered ? `
+          ${(!isDelivered && !isCancelled) ? `
             <button type="button" class="btn btn-primary btn-xs" style="flex:1;"
                     onclick="advanceOrderStage('${esc(order.id)}', '${STAGES[Math.min(STAGES.length - 1, stageIdx + 1)].key}')">
               ${stageIdx >= STAGES.length - 2 ? 'تأكيد التسليم' : 'المرحلة التالية ←'}
             </button>
             <button type="button" class="btn btn-danger-soft btn-xs" onclick="cancelMerchantOrder('${esc(order.id)}')">إلغاء الطلب</button>
-          ` : `<span class="badge badge-green">تم التسليم بنجاح</span>`}
+          ` : `<span class="badge ${isCancelled ? 'badge-red' : 'badge-green'}">${isCancelled ? '✕ ملغى' : '✓ تم التسليم'}</span>
+            <div class="flex-center" style="gap:5px;">
+              ${isDelivered ? `<button type="button" class="btn btn-outline btn-xs" onclick="toggleArchivedOrderEdit('${esc(order.id)}')">${order.reopened_for_edit ? '🔒 إنهاء التعديل' : '✏️ تعديل الوزن'}</button>` : ''}
+              <button type="button" class="btn btn-soft btn-xs" onclick="reopenArchivedOrder('${esc(order.id)}')">🔄 إعادة فتح</button>
+            </div>`}
         </div>
-        ${canEditItems ? `
+        ${isMerchant ? `
           <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
             <div class="flex-center" style="gap:6px;">
               <input id="orderNotifyInput-${esc(order.id)}" type="text" class="form-control"
@@ -4080,8 +4134,8 @@
         return `
           <div class="card card-pad flex-between">
             <div class="flex-center" style="flex:1; min-width:0;">
-              <img src="${esc(p.image_url)}" alt="" style="width:52px; height:52px; border-radius:10px; object-fit:cover; background:var(--surface-alt);"
-                   onerror="this.src='https://placehold.co/100x100/ECFDF5/047857?text=FF'" />
+              <img src="${esc(imgOf(p))}" alt="" style="width:52px; height:52px; border-radius:10px; object-fit:cover; background:var(--surface-alt);"
+                   onerror="this.onerror=null;this.src=IMG_FALLBACK" />
               <div style="min-width:0;">
                 <strong style="font-size:0.88rem; display:block;">${esc(p.name)}</strong>
                 <div class="text-muted">
@@ -4117,7 +4171,7 @@
         document.getElementById('peId').value = p.id;
         document.getElementById('peName').value = p.name;
         document.getElementById('peCategory').value = p.category;
-        document.getElementById('peImage').value = p.image_url || '';
+        document.getElementById('peImage').value = imgOf(p);
         document.getElementById('pePrice').value = p.price;
         document.getElementById('peOldPrice').value = p.old_price || '';
         document.getElementById('peCost').value = p.cost;
@@ -4389,9 +4443,10 @@
       if (!fbDb || !isMerchantUnlocked) return;
       clearTimeout(fbPushT);
       fbPushT = setTimeout(() => {
-        const m = (a) => Object.fromEntries((a || []).map((x, i) => [x.id, { ...x, _o: i }]));
+        const m = (a) => Object.fromEntries((a || []).map((x, i) => { const { cost, ...pub } = x; return [x.id, { ...pub, _o: i }]; }));
         fbDb.ref('catalog').set(JSON.parse(JSON.stringify({ products: m(appState.products), ads: m(appState.ads), settings: appState.settings || {} })))
           .catch((e) => showToast('تعذر مزامنة الأصناف: ' + e.message, 'error'));
+        fbDb.ref('merchant/costs').set(Object.fromEntries((appState.products || []).map((p) => [p.id, Number(p.cost || 0)]))).catch(() => {});
         fbDb.ref('merchant/movements').set(JSON.parse(JSON.stringify((appState.movements || []).slice(0, 300)))).catch(() => {});
       }, 600);
     }
@@ -4435,6 +4490,9 @@
       const byNew = (a, b) => new Date(b.created_at) - new Date(a.created_at);
       fbDb.ref('orders').on('value', (snap) => {
         appState.orders = Object.values(snap.val() || {}).sort(byNew);
+        appState.orders.forEach((o) => (o.items || []).forEach((it) => {
+          if (!it.cost) { const pr = appState.products.find((x) => x.id === it.product_id); if (pr) it.cost = Number(pr.cost || 0); }
+        }));
         appState.orders.forEach(fbApplyStock);
         saveState(); updateBadgesAndBottomStrip();
         if (activeView === 'merchant') renderMerchantDashboard();
@@ -4445,7 +4503,14 @@
         if (activeView === 'merchant') renderMerchantDashboard();
       }, denied);
       fbDb.ref('merchant/movements').once('value', (s) => { const m = s.val(); if (Array.isArray(m) && m.length) appState.movements = m; });
-      fbDb.ref('catalog/products').once('value', (s) => { if (!s.exists()) fbPushCatalog(); });
+      Promise.all([fbDb.ref('catalog/products').once('value'), fbDb.ref('merchant/costs').once('value')]).then(([cp, cc]) => {
+        const pub = cp.val() || {}, costs = cc.val() || {};
+        appState.products.forEach((p) => {
+          const c = costs[p.id] != null ? costs[p.id] : (pub[p.id] && pub[p.id].cost);
+          if (c != null) p.cost = Number(c);
+        });
+        fbPushCatalog();
+      }).catch(() => {});
     }
     function fbStopAdmin() {
       if (!fbAdminOn) return;
@@ -4470,11 +4535,12 @@
         renderCategoryTabs(); renderPromoCarousel(); renderStorefront(); renderCartDrawer(); updateBadgesAndBottomStrip();
       }, () => {});
       fbAuth.onAuthStateChanged((u) => {
-        const ok = !!u && (!FB_MERCHANT_EMAIL || u.email === FB_MERCHANT_EMAIL);
+        const ok = APP_MODE === 'merchant' && !!u && (!FB_MERCHANT_EMAIL || u.email === FB_MERCHANT_EMAIL);
+        const gate = document.getElementById('merchantGate'); if (gate) gate.style.display = ok ? 'none' : 'block';
         const first = fbFirstAuth; fbFirstAuth = false;
         if (ok && !isMerchantUnlocked) {
           isMerchantUnlocked = true; fbStartAdmin();
-          if (fbLoginClicked || !first) { fbLoginClicked = false; showToast('تم فتح لوحة تحكم التاجر'); switchView('merchant'); }
+          if (fbLoginClicked || !first || APP_MODE === 'merchant') { fbLoginClicked = false; showToast('تم فتح لوحة تحكم التاجر'); switchView('merchant'); }
         } else if (!ok && isMerchantUnlocked) { isMerchantUnlocked = false; fbStopAdmin(); }
         if (!ok) { fbWatchOwn('orders'); fbWatchOwn('tickets'); }
       });
